@@ -1,115 +1,165 @@
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-    margin: 0;
-    font-family:
-        -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-        "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-        sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-    font-family:
-        source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+:root {
+    --lz-orange: #f26522;
+    --lz-orange-hover: #d9561b;
+    --lz-navy: #0f1419;
+    --lz-navy-soft: #1a1f25;
+    --lz-bg: #ffffff;
+    --lz-muted: #f3f4f6;
+    --lz-border: #e5e7eb;
+    --lz-text: #0f1419;
+    --lz-text-muted: #4b5563;
 }
 
 @layer base {
     :root {
         --background: 0 0% 100%;
-        --foreground: 0 0% 3.9%;
+        --foreground: 210 17% 8%;
         --card: 0 0% 100%;
-        --card-foreground: 0 0% 3.9%;
+        --card-foreground: 210 17% 8%;
         --popover: 0 0% 100%;
-        --popover-foreground: 0 0% 3.9%;
-        --primary: 0 0% 9%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 0 0% 96.1%;
-        --secondary-foreground: 0 0% 9%;
-        --muted: 0 0% 96.1%;
-        --muted-foreground: 0 0% 45.1%;
-        --accent: 0 0% 96.1%;
-        --accent-foreground: 0 0% 9%;
+        --popover-foreground: 210 17% 8%;
+        --primary: 18 89% 54%;
+        --primary-foreground: 210 17% 8%;
+        --secondary: 220 13% 96%;
+        --secondary-foreground: 210 17% 8%;
+        --muted: 220 13% 96%;
+        --muted-foreground: 220 9% 30%;
+        --accent: 220 13% 96%;
+        --accent-foreground: 210 17% 8%;
         --destructive: 0 84.2% 60.2%;
         --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 89.8%;
-        --input: 0 0% 89.8%;
-        --ring: 0 0% 3.9%;
-        --chart-1: 12 76% 61%;
-        --chart-2: 173 58% 39%;
-        --chart-3: 197 37% 24%;
-        --chart-4: 43 74% 66%;
-        --chart-5: 27 87% 67%;
-        --radius: 0.5rem;
+        --border: 220 13% 91%;
+        --input: 220 13% 91%;
+        --ring: 18 89% 54%;
+        --radius: 0px;
     }
-    .dark {
-        --background: 0 0% 3.9%;
-        --foreground: 0 0% 98%;
-        --card: 0 0% 3.9%;
-        --card-foreground: 0 0% 98%;
-        --popover: 0 0% 3.9%;
-        --popover-foreground: 0 0% 98%;
-        --primary: 0 0% 98%;
-        --primary-foreground: 0 0% 9%;
-        --secondary: 0 0% 14.9%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 0 0% 14.9%;
-        --muted-foreground: 0 0% 63.9%;
-        --accent: 0 0% 14.9%;
-        --accent-foreground: 0 0% 98%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 0 0% 14.9%;
-        --input: 0 0% 14.9%;
-        --ring: 0 0% 83.1%;
-        --chart-1: 220 70% 50%;
-        --chart-2: 160 60% 45%;
-        --chart-3: 30 80% 55%;
-        --chart-4: 280 65% 60%;
-        --chart-5: 340 75% 55%;
-    }
-}
 
-@layer base {
     * {
         @apply border-border;
     }
+    html, body, #root {
+        height: 100%;
+    }
     body {
-        @apply bg-background text-foreground;
+        margin: 0;
+        font-family: 'IBM Plex Sans', system-ui, sans-serif;
+        background: var(--lz-bg);
+        color: var(--lz-text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, h4, h5, h6, .font-display {
+        font-family: 'Oswald', 'IBM Plex Sans', sans-serif;
+        letter-spacing: -0.01em;
+    }
+    .font-mono {
+        font-family: 'IBM Plex Mono', monospace;
+    }
+    ::selection {
+        background: var(--lz-orange);
+        color: var(--lz-navy);
     }
 }
 
-@layer base {
-    [data-debug-wrapper="true"] {
-        display: contents !important;
+@layer components {
+    .lz-btn {
+        @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-bold uppercase tracking-wider text-sm transition-all border-2 disabled:opacity-50 disabled:cursor-not-allowed;
     }
-
-    [data-debug-wrapper="true"] > * {
-        margin-left: inherit;
-        margin-right: inherit;
-        margin-top: inherit;
-        margin-bottom: inherit;
-        padding-left: inherit;
-        padding-right: inherit;
-        padding-top: inherit;
-        padding-bottom: inherit;
-        column-gap: inherit;
-        row-gap: inherit;
-        gap: inherit;
-        border-left-width: inherit;
-        border-right-width: inherit;
-        border-top-width: inherit;
-        border-bottom-width: inherit;
-        border-left-style: inherit;
-        border-right-style: inherit;
-        border-top-style: inherit;
-        border-bottom-style: inherit;
-        border-left-color: inherit;
-        border-right-color: inherit;
-        border-top-color: inherit;
-        border-bottom-color: inherit;
+    .lz-btn-primary {
+        background: var(--lz-orange);
+        color: var(--lz-navy);
+        border-color: var(--lz-orange);
     }
+    .lz-btn-primary:hover:not(:disabled) {
+        background: var(--lz-navy);
+        color: var(--lz-orange);
+        border-color: var(--lz-navy);
+    }
+    .lz-btn-outline {
+        background: transparent;
+        color: var(--lz-navy);
+        border-color: var(--lz-navy);
+    }
+    .lz-btn-outline:hover:not(:disabled) {
+        background: var(--lz-navy);
+        color: white;
+    }
+    .lz-btn-ghost {
+        background: transparent;
+        color: var(--lz-navy);
+        border-color: transparent;
+    }
+    .lz-btn-ghost:hover:not(:disabled) {
+        background: var(--lz-muted);
+    }
+    .lz-card {
+        background: white;
+        border: 1px solid var(--lz-navy);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .lz-card:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 6px 6px 0 0 var(--lz-orange);
+    }
+    .lz-input {
+        @apply w-full px-4 py-3 bg-white border-2 text-sm focus:outline-none transition-colors;
+        border-color: var(--lz-navy);
+    }
+    .lz-input:focus {
+        border-color: var(--lz-orange);
+        box-shadow: 4px 4px 0 0 var(--lz-orange);
+    }
+    .lz-tag {
+        @apply inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-widest;
+    }
+    .grid-blueprint {
+        background-image:
+            linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+        background-size: 40px 40px;
+    }
+    .lz-section-label {
+        @apply inline-block text-xs font-bold uppercase tracking-[0.3em] mb-3;
+        color: var(--lz-orange);
+    }
+    .marquee {
+        display: flex;
+        gap: 3rem;
+        animation: marquee 28s linear infinite;
+        white-space: nowrap;
+    }
+    @keyframes marquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+    .fade-up { animation: fadeUp .6s ease both; }
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger > * { animation: fadeUp .5s ease both; }
+    .stagger > *:nth-child(1) { animation-delay: .03s; }
+    .stagger > *:nth-child(2) { animation-delay: .08s; }
+    .stagger > *:nth-child(3) { animation-delay: .13s; }
+    .stagger > *:nth-child(4) { animation-delay: .18s; }
+    .stagger > *:nth-child(5) { animation-delay: .23s; }
+    .stagger > *:nth-child(6) { animation-delay: .28s; }
+    .stagger > *:nth-child(7) { animation-delay: .33s; }
+    .stagger > *:nth-child(8) { animation-delay: .38s; }
+    .stagger > *:nth-child(9) { animation-delay: .43s; }
+    .stagger > *:nth-child(10) { animation-delay: .48s; }
+    .stagger > *:nth-child(11) { animation-delay: .53s; }
+    .stagger > *:nth-child(12) { animation-delay: .58s; }
 }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--lz-muted); }
+::-webkit-scrollbar-thumb { background: var(--lz-navy); }
+::-webkit-scrollbar-thumb:hover { background: var(--lz-orange); }
