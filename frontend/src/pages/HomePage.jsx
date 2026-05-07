@@ -144,11 +144,11 @@ export default function HomePage() {
             <section className="max-w-7xl mx-auto px-4 pb-16">
                 <div className="bg-[#0f1419] text-white p-10 md:p-16 grid md:grid-cols-2 gap-8 items-center border-2 border-[#0f1419]">
                     <div>
-                        <span className="lz-section-label">¿Eres profesional?</span>
-                        <h3 className="font-display text-3xl md:text-5xl font-bold uppercase leading-tight">Cotiza al mayoreo y obtén descuentos especiales.</h3>
+                        <span className="lz-section-label">¿Necesitas ayuda?</span>
+                        <h3 className="font-display text-3xl md:text-5xl font-bold uppercase leading-tight">Visítanos en sucursal o cotiza por WhatsApp.</h3>
                     </div>
                     <div className="md:text-right">
-                        <Link to="/productos" className="lz-btn lz-btn-primary" data-testid="cta-shop-pro">Ir al Catálogo <ArrowRight className="w-4 h-4" /></Link>
+                        <Link to="/contacto" className="lz-btn lz-btn-primary" data-testid="cta-shop-pro">Ver Contacto <ArrowRight className="w-4 h-4" /></Link>
                     </div>
                 </div>
             </section>

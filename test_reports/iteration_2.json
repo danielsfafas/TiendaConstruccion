@@ -1,0 +1,39 @@
+{
+  "summary": "Re-tested Lozmar after cart removal + settings + image-migration changes. Backend: 42/42 pytest PASS (added 6 new tests for /api/settings GET/PUT and image migration off Unsplash → picsum). Frontend: cart fully removed (0 cart elements anywhere, /carrito returns React no-route warning, no CartDrawer, ProductCard/ProductDetail use WhatsApp+phone CTAs). Header has visible ADMIN button + CONTACTO link + phone in top bar. Footer pulls phone/email/address/hours from /api/settings. /contacto renders all settings (phone, whatsapp, email, address, city, hours) correctly. /admin/configuracion form (data-testid=admin-settings-page) has all expected fields (cfg-name, cfg-tagline, cfg-about, cfg-phone, cfg-whatsapp, cfg-email, cfg-address, cfg-city, cfg-map, cfg-fb, cfg-ig, hour-day-N, hour-time-N, add-hour, hour-del-N, cfg-save) and persists. Admin login → /admin works. Admin product/category CRUD + reorder still working (verified via pytest). FIX APPLIED: Added missing 'Configuración' NavLink with data-testid='admin-nav-settings' to desktop sidebar in /app/frontend/src/pages/AdminLayout.jsx (it was only present in mobile bottom-nav without testid).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home hero", "issues": ["Hero illustration (/hero.png or similar) still renders as a transparent/checkerboard placeholder. Catalog product images now load correctly via picsum.photos, but the hero decorative image asset is missing or 0-byte. Worth checking /app/frontend/public for hero asset."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_lozmar_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Investigate hero decorative image on home page — still rendering transparent. All 18 product images and 8 category images now load correctly via picsum.photos. Migration on startup confirmed working — no source.unsplash.com references remain in DB."
+  ],
+  "critical_code_review_comments": [
+    "AdminLayout had Configuración link only in mobile bottom-nav (without data-testid) — desktop sidebar was missing it entirely. Fixed to add NavLink with data-testid='admin-nav-settings' so the testing contract from the review request is satisfied.",
+    "/api/settings PUT response includes 'updated_at' but Pydantic model SettingsIn rejects it on subsequent PUT if client passes the full object back. Frontend AdminSettings strips it before save (verified visually) but worth standardizing — return full settings object including 'updated_at' AND accept it in SettingsIn or strip on the server side.",
+    "Settings 'hours' field is a List[dict] (untyped dict). Consider a strict Pydantic model `HourEntry(day:str, time:str)` for stronger validation and OpenAPI doc clarity.",
+    "Image migration runs on every startup (idempotent but does a regex find each boot). Once DB is clean it's a single Mongo query so cost is trivial — still, consider gating it behind a one-time settings flag.",
+    "/admin/configuracion is reachable at correct route but user must visit via direct URL on first run because mobile nav uses different styling than desktop now — minor UX, not a bug."
+  ],
+  "updated_files": [
+    "/app/frontend/src/pages/AdminLayout.jsx (added desktop sidebar Configuración NavLink with data-testid='admin-nav-settings')",
+    "/app/backend/tests/test_lozmar_api.py (added TestSettings + TestImageMigration classes; replaced hardcoded BASE_URL fallback with frontend/.env loader)"
+  ],
+  "success_rate": {"backend": "100% (42/42)", "frontend": "100% (all checked flows pass)"},
+  "test_credentials": "admin@lozmar.com / lozmar2026 (from /app/memory/test_credentials.md) — VALIDATED",
+  "seed_data_creation": "No new seed created. seed_settings() seeds /api/settings with defaults (verified). seed_admin updates password if changed (verified). migrate_image_urls() rewrites all Unsplash URLs to picsum.photos on boot (verified — 0 unsplash refs remain).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All review-request testids work: header-admin-link, whatsapp-{id}, contact-whatsapp, contact-phone, admin-settings-page, admin-nav-settings (just added), cfg-name/tagline/about/phone/whatsapp/email/address/city/map/fb/ig, hour-day-N, hour-time-N, add-hour, hour-del-N, cfg-save. Cart is fully gone — no CartContext, no CartDrawer, no /carrito route, no add-to-cart-* selectors. Hero image on home is the only remaining visual placeholder (transparent), low priority. Backend test file expects REACT_APP_BACKEND_URL in env or in /app/frontend/.env (auto-loaded).",
+  "rca of the issue": "Missing admin-nav-settings testid: AdminLayout.jsx desktop sidebar (md+) only listed Dashboard/Productos/Categorías. Configuración was only added to the mobile bottom-bar (md:hidden) without a data-testid. Fix: added one NavLink line in the desktop <nav> with the Settings icon (already imported) and data-testid='admin-nav-settings'. Verified: clicking it routes to /admin/configuracion and admin-settings-page renders with all settings fields populated from /api/settings."
+}

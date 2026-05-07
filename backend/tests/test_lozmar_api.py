@@ -4,7 +4,13 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://build-commerce-3.preview.emergentagent.com").rstrip("/")
+_FRONTEND_ENV = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", ".env")
+if os.path.exists(_FRONTEND_ENV) and not os.environ.get("REACT_APP_BACKEND_URL"):
+    with open(_FRONTEND_ENV) as f:
+        for line in f:
+            if line.startswith("REACT_APP_BACKEND_URL="):
+                os.environ["REACT_APP_BACKEND_URL"] = line.split("=", 1)[1].strip()
+BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 API = f"{BASE_URL}/api"
 
 ADMIN_EMAIL = "admin@lozmar.com"
@@ -313,3 +319,66 @@ class TestAdminStats:
         assert data["total_categories"] >= 8
         assert isinstance(data["inventory_value"], (int, float))
         assert data["inventory_value"] > 0
+
+
+# ---------- Settings ----------
+class TestSettings:
+    def test_get_settings_public(self, client):
+        r = client.get(f"{API}/settings")
+        assert r.status_code == 200
+        s = r.json()
+        for k in ("business_name", "phone", "whatsapp", "email", "address", "city", "hours"):
+            assert k in s, f"Missing key {k}"
+        assert isinstance(s["hours"], list)
+        assert len(s["hours"]) >= 1
+        for h in s["hours"]:
+            assert "day" in h and "time" in h
+
+    def test_put_settings_unauth(self, client):
+        r = client.put(f"{API}/settings", json={"business_name": "Hacker"})
+        assert r.status_code in (401, 403)
+
+    def test_put_settings_admin_persists(self, admin_client, client):
+        # Get current
+        original = client.get(f"{API}/settings").json()
+        new_phone = f"555-TEST-{uuid.uuid4().hex[:4]}"
+        payload = {**original, "phone": new_phone}
+        # Ensure pydantic-compatible
+        payload.pop("updated_at", None)
+        r = admin_client.put(f"{API}/settings", json=payload)
+        assert r.status_code == 200, r.text
+        assert r.json()["phone"] == new_phone
+        # Verify persistence via public GET
+        r2 = client.get(f"{API}/settings")
+        assert r2.status_code == 200
+        assert r2.json()["phone"] == new_phone
+        # Restore
+        admin_client.put(f"{API}/settings", json={**original})
+
+
+# ---------- Image URL migration ----------
+class TestImageMigration:
+    def test_no_unsplash_in_products(self, client):
+        r = client.get(f"{API}/products", params={"limit": 200})
+        assert r.status_code == 200
+        offenders = []
+        for p in r.json()["items"]:
+            for img in p.get("images") or []:
+                if "source.unsplash.com" in img:
+                    offenders.append((p["id"], img))
+        assert not offenders, f"Found Unsplash URLs after migration: {offenders[:3]}"
+
+    def test_no_unsplash_in_categories(self, client):
+        r = client.get(f"{API}/categories")
+        offenders = [c["id"] for c in r.json() if "source.unsplash.com" in (c.get("image") or "")]
+        assert not offenders, f"Categories still on Unsplash: {offenders}"
+
+    def test_products_use_picsum(self, client):
+        r = client.get(f"{API}/products", params={"limit": 200})
+        any_picsum = False
+        for p in r.json()["items"]:
+            for img in p.get("images") or []:
+                if "picsum.photos" in img:
+                    any_picsum = True
+                    break
+        assert any_picsum, "Expected at least some products to use picsum.photos"

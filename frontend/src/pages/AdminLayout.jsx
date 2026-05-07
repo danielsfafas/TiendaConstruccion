@@ -1,6 +1,6 @@
 import { Link, NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { LayoutDashboard, Package, FolderTree, LogOut, Hammer, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Package, FolderTree, LogOut, Hammer, ExternalLink, Settings } from "lucide-react";
 
 export default function AdminLayout() {
     const { user, loading, logout } = useAuth();
@@ -30,6 +30,7 @@ export default function AdminLayout() {
                     <NavLink to="/admin" end className={linkCls} data-testid="admin-nav-dashboard"><LayoutDashboard className="w-4 h-4" />Dashboard</NavLink>
                     <NavLink to="/admin/productos" className={linkCls} data-testid="admin-nav-products"><Package className="w-4 h-4" />Productos</NavLink>
                     <NavLink to="/admin/categorias" className={linkCls} data-testid="admin-nav-categories"><FolderTree className="w-4 h-4" />Categorías</NavLink>
+                    <NavLink to="/admin/configuracion" className={linkCls} data-testid="admin-nav-settings"><Settings className="w-4 h-4" />Configuración</NavLink>
                 </nav>
                 <div className="p-3 border-t border-white/10 space-y-2">
                     <Link to="/" className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/70 hover:text-[#f26522]" data-testid="admin-go-store">
@@ -52,6 +53,7 @@ export default function AdminLayout() {
                     <NavLink to="/admin" end className={({ isActive }) => `flex-1 text-center text-[10px] uppercase font-bold py-3 ${isActive ? "bg-[#f26522]" : ""}`}>Dashboard</NavLink>
                     <NavLink to="/admin/productos" className={({ isActive }) => `flex-1 text-center text-[10px] uppercase font-bold py-3 ${isActive ? "bg-[#f26522]" : ""}`}>Productos</NavLink>
                     <NavLink to="/admin/categorias" className={({ isActive }) => `flex-1 text-center text-[10px] uppercase font-bold py-3 ${isActive ? "bg-[#f26522]" : ""}`}>Categorías</NavLink>
+                    <NavLink to="/admin/configuracion" className={({ isActive }) => `flex-1 text-center text-[10px] uppercase font-bold py-3 ${isActive ? "bg-[#f26522]" : ""}`}>Config</NavLink>
                 </div>
                 <Outlet />
             </main>

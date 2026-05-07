@@ -1,18 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, formatPrice } from "../lib/api";
-import { useCart } from "../context/CartContext";
-import { Plus, Minus, ShoppingCart, ChevronLeft, Box, Shield, Truck } from "lucide-react";
-import { toast } from "sonner";
+import { ChevronLeft, Box, Shield, Truck, MessageCircle, Phone } from "lucide-react";
 
 export default function ProductDetailPage() {
     const { id } = useParams();
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const [active, setActive] = useState(0);
-    const [qty, setQty] = useState(1);
     const [related, setRelated] = useState([]);
-    const { add } = useCart();
+    const [settings, setSettings] = useState(null);
 
     useEffect(() => {
         setLoading(true);
@@ -26,6 +23,7 @@ export default function ProductDetailPage() {
             })
             .catch(() => setProduct(null))
             .finally(() => setLoading(false));
+        api.get("/settings").then((r) => setSettings(r.data)).catch(() => {});
     }, [id]);
 
     if (loading) return <div className="max-w-7xl mx-auto px-4 py-20 text-center font-mono text-sm">Cargando…</div>;
@@ -37,6 +35,11 @@ export default function ProductDetailPage() {
     );
 
     const images = product.images?.length ? product.images : [];
+    const wa = (settings?.whatsapp || "").replace(/[^0-9]/g, "");
+    const waLink = wa
+        ? `https://wa.me/${wa}?text=${encodeURIComponent(`Hola, me interesa el producto: ${product.name}${product.sku ? ` (SKU: ${product.sku})` : ""}.`)}`
+        : null;
+    const phone = settings?.phone;
 
     return (
         <div className="max-w-7xl mx-auto px-4 py-8" data-testid="product-detail">
@@ -76,30 +79,29 @@ export default function ProductDetailPage() {
                     {product.sku && <div className="font-mono text-xs text-[#0f1419]/60 mt-2">SKU: {product.sku}</div>}
                     <div className="font-display text-5xl font-bold mt-6" data-testid="product-price">{formatPrice(product.price)}</div>
                     <div className="mt-2 text-xs uppercase tracking-widest font-bold" data-testid="product-stock">
-                        {product.stock > 0 ? <span className="text-green-700">En stock · {product.stock} disponibles</span> : <span className="text-red-600">Agotado</span>}
+                        {product.stock > 0 ? <span className="text-green-700">Disponible · {product.stock} en existencia</span> : <span className="text-red-600">Agotado</span>}
                     </div>
 
                     <div className="mt-6 prose-lz text-sm text-[#0f1419]/80" dangerouslySetInnerHTML={{ __html: product.description || "" }} data-testid="product-description" />
 
-                    <div className="mt-8 flex items-center gap-3">
-                        <div className="flex items-center border-2 border-[#0f1419]">
-                            <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="w-10 h-12 hover:bg-[#0f1419] hover:text-white" data-testid="qty-dec"><Minus className="w-4 h-4 mx-auto" /></button>
-                            <span className="w-14 text-center font-bold" data-testid="qty-value">{qty}</span>
-                            <button onClick={() => setQty((q) => q + 1)} className="w-10 h-12 hover:bg-[#0f1419] hover:text-white" data-testid="qty-inc"><Plus className="w-4 h-4 mx-auto" /></button>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => { add(product, qty); toast.success(`Agregado: ${product.name}`); }}
-                            disabled={product.stock === 0}
-                            className="lz-btn lz-btn-primary flex-1"
-                            data-testid="add-to-cart-detail"
-                        >
-                            <ShoppingCart className="w-4 h-4" /> Agregar al carrito
-                        </button>
+                    <div className="mt-8 space-y-2">
+                        {waLink && (
+                            <a href={waLink} target="_blank" rel="noreferrer" className="lz-btn lz-btn-primary w-full" data-testid="contact-whatsapp">
+                                <MessageCircle className="w-4 h-4" /> Consultar por WhatsApp
+                            </a>
+                        )}
+                        {phone && (
+                            <a href={`tel:${phone}`} className="lz-btn lz-btn-outline w-full" data-testid="contact-phone">
+                                <Phone className="w-4 h-4" /> Llamar a {phone}
+                            </a>
+                        )}
+                        <Link to="/contacto" className="lz-btn lz-btn-ghost w-full text-sm" data-testid="contact-page-link">
+                            Visítanos en sucursal
+                        </Link>
                     </div>
 
                     <div className="mt-8 grid grid-cols-3 gap-3 text-center text-xs uppercase tracking-wider font-bold">
-                        <div className="p-3 border border-[#0f1419]"><Truck className="w-5 h-5 mx-auto mb-1 text-[#f26522]" />Envío 48h</div>
+                        <div className="p-3 border border-[#0f1419]"><Truck className="w-5 h-5 mx-auto mb-1 text-[#f26522]" />Entrega rápida</div>
                         <div className="p-3 border border-[#0f1419]"><Shield className="w-5 h-5 mx-auto mb-1 text-[#f26522]" />Garantía</div>
                         <div className="p-3 border border-[#0f1419]"><Box className="w-5 h-5 mx-auto mb-1 text-[#f26522]" />Original</div>
                     </div>

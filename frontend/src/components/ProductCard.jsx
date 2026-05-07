@@ -1,12 +1,23 @@
 import { Link } from "react-router-dom";
-import { Plus, Box } from "lucide-react";
-import { formatPrice } from "../lib/api";
-import { useCart } from "../context/CartContext";
+import { Box, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { api, formatPrice } from "../lib/api";
 
 export default function ProductCard({ product }) {
-    const { add } = useCart();
+    const [wa, setWa] = useState(null);
+    useEffect(() => {
+        api.get("/settings").then((r) => {
+            const num = (r.data?.whatsapp || "").replace(/[^0-9]/g, "");
+            if (num) setWa(num);
+        }).catch(() => {});
+    }, []);
+
     const img = product.images?.[0];
     const stock = product.stock || 0;
+
+    const waLink = wa
+        ? `https://wa.me/${wa}?text=${encodeURIComponent(`Hola, me interesa el producto: ${product.name}${product.sku ? ` (SKU: ${product.sku})` : ""}.`)}`
+        : null;
 
     return (
         <div className="lz-card group relative" data-testid={`product-card-${product.id}`}>
@@ -48,19 +59,20 @@ export default function ProductCard({ product }) {
                     </div>
                 </div>
             </Link>
-            <button
-                type="button"
-                onClick={(e) => {
-                    e.preventDefault();
-                    add(product, 1);
-                }}
-                disabled={stock === 0}
-                className="absolute bottom-4 right-4 inline-flex items-center justify-center w-10 h-10 bg-[#0f1419] text-white hover:bg-[#f26522] hover:text-[#0f1419] disabled:opacity-40"
-                data-testid={`add-to-cart-${product.id}`}
-                aria-label="Agregar al carrito"
-            >
-                <Plus className="w-5 h-5" strokeWidth={3} />
-            </button>
+            {waLink && (
+                <a
+                    href={waLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute bottom-4 right-4 inline-flex items-center justify-center w-10 h-10 bg-[#0f1419] text-white hover:bg-[#f26522] hover:text-[#0f1419]"
+                    data-testid={`whatsapp-${product.id}`}
+                    aria-label="Consultar por WhatsApp"
+                    title="Consultar por WhatsApp"
+                >
+                    <MessageCircle className="w-5 h-5" />
+                </a>
+            )}
         </div>
     );
 }

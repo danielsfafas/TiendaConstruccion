@@ -126,6 +126,21 @@ class ReorderInput(BaseModel):
     ids: List[str]
 
 
+class SettingsIn(BaseModel):
+    business_name: Optional[str] = "Ferretería Lozmar"
+    tagline: Optional[str] = ""
+    phone: Optional[str] = ""
+    whatsapp: Optional[str] = ""
+    email: Optional[str] = ""
+    address: Optional[str] = ""
+    city: Optional[str] = ""
+    map_url: Optional[str] = ""
+    facebook: Optional[str] = ""
+    instagram: Optional[str] = ""
+    hours: List[dict] = Field(default_factory=list)  # [{day, time}]
+    about: Optional[str] = ""
+
+
 # ---------- Utils ----------
 def slugify(text: str) -> str:
     import re
@@ -378,6 +393,47 @@ async def admin_stats(admin=Depends(get_current_admin)):
     }
 
 
+# ---------- Settings ----------
+DEFAULT_SETTINGS = {
+    "business_name": "Ferretería Lozmar",
+    "tagline": "Productos y herramientas profesionales para construcción desde 1992.",
+    "phone": "800 569 627",
+    "whatsapp": "525512345678",
+    "email": "ventas@lozmar.com",
+    "address": "Av. Industrial 4421, Col. Centro",
+    "city": "Ciudad de México, México",
+    "map_url": "https://maps.google.com/?q=ferreteria+lozmar",
+    "facebook": "",
+    "instagram": "",
+    "hours": [
+        {"day": "Lunes a Viernes", "time": "8:00 – 19:00"},
+        {"day": "Sábado", "time": "9:00 – 17:00"},
+        {"day": "Domingo", "time": "Cerrado"},
+    ],
+    "about": "Más de 32 años proveyendo herramientas, materiales eléctricos, plomería, pintura y equipo de seguridad a profesionales y aficionados.",
+}
+
+
+@api_router.get("/settings")
+async def get_settings():
+    s = await db.settings.find_one({"id": "main"}, {"_id": 0})
+    if not s:
+        return DEFAULT_SETTINGS
+    s.pop("id", None)
+    return s
+
+
+@api_router.put("/settings")
+async def update_settings(payload: SettingsIn, admin=Depends(get_current_admin)):
+    data = payload.model_dump()
+    data["id"] = "main"
+    data["updated_at"] = now_iso()
+    await db.settings.update_one({"id": "main"}, {"$set": data}, upsert=True)
+    out = await db.settings.find_one({"id": "main"}, {"_id": 0})
+    out.pop("id", None)
+    return out
+
+
 @api_router.get("/")
 async def root():
     return {"message": "Ferretería Lozmar API", "status": "ok"}
@@ -397,8 +453,8 @@ SAMPLE_CATEGORIES = [
 
 
 def _img_data_url_from_unsplash(seed: str) -> str:
-    # remote URL placeholder; frontend tolerates URLs
-    return f"https://source.unsplash.com/featured/600x600/?{seed}"
+    # picsum.photos with deterministic seed (replaces deprecated source.unsplash)
+    return f"https://picsum.photos/seed/{seed.replace(',', '-')}/600/600"
 
 
 SAMPLE_PRODUCTS = [
@@ -502,6 +558,39 @@ async def seed_data():
         logger.info(f"Sembrados {len(SAMPLE_PRODUCTS)} productos")
 
 
+async def migrate_image_urls():
+    """Replace deprecated source.unsplash.com with picsum.photos."""
+    async for prod in db.products.find({"images": {"$regex": "source.unsplash.com"}}):
+        new_imgs = [
+            img.replace("https://source.unsplash.com/featured/600x600/?",
+                        "https://picsum.photos/seed/").replace(",", "-") + ("/600/600" if img.startswith("https://source.unsplash.com/") else "")
+            if "source.unsplash.com" in img else img
+            for img in (prod.get("images") or [])
+        ]
+        # Simpler: rebuild from seeds
+        new_imgs = []
+        for img in prod.get("images") or []:
+            if "source.unsplash.com" in img:
+                seed = img.split("?")[-1].replace(",", "-")
+                new_imgs.append(f"https://picsum.photos/seed/{seed}/600/600")
+            else:
+                new_imgs.append(img)
+        await db.products.update_one({"id": prod["id"]}, {"$set": {"images": new_imgs}})
+
+    async for cat in db.categories.find({"image": {"$regex": "source.unsplash.com"}}):
+        img = cat.get("image", "")
+        seed = img.split("?")[-1].replace(",", "-") if "?" in img else cat["slug"]
+        await db.categories.update_one({"id": cat["id"]}, {"$set": {"image": f"https://picsum.photos/seed/{seed}/600/600"}})
+
+
+async def seed_settings():
+    existing = await db.settings.find_one({"id": "main"})
+    if not existing:
+        doc = {**DEFAULT_SETTINGS, "id": "main", "updated_at": now_iso()}
+        await db.settings.insert_one(doc)
+        logger.info("Configuración inicial sembrada")
+
+
 @app.on_event("startup")
 async def on_startup():
     await db.users.create_index("email", unique=True)
@@ -510,6 +599,8 @@ async def on_startup():
     await db.categories.create_index("slug", unique=True)
     await seed_admin()
     await seed_data()
+    await seed_settings()
+    await migrate_image_urls()
 
 
 @app.on_event("shutdown")

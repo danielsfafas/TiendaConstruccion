@@ -1,18 +1,18 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { ShoppingCart, Search, Menu, X, Hammer } from "lucide-react";
+import { Search, Menu, X, Hammer, Lock, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useCart } from "../context/CartContext";
 import { api } from "../lib/api";
 
 export default function Header() {
-    const { count, setOpen } = useCart();
     const [open, setMobileOpen] = useState(false);
     const [q, setQ] = useState("");
     const [cats, setCats] = useState([]);
+    const [settings, setSettings] = useState(null);
     const navigate = useNavigate();
 
     useEffect(() => {
         api.get("/categories").then((r) => setCats(r.data || [])).catch(() => {});
+        api.get("/settings").then((r) => setSettings(r.data)).catch(() => {});
     }, []);
 
     const submit = (e) => {
@@ -25,8 +25,11 @@ export default function Header() {
             {/* top bar */}
             <div className="bg-[#f26522] text-[#0f1419]">
                 <div className="max-w-7xl mx-auto px-4 py-1.5 flex items-center justify-between text-[11px] font-bold uppercase tracking-widest">
-                    <span>Envío gratis en pedidos mayores a $1,500 MXN</span>
-                    <span className="hidden md:inline">Lun–Sáb · 8:00–19:00 · Tel. 800 LOZMAR</span>
+                    <span className="hidden sm:inline">{settings?.tagline || "Catálogo profesional para construcción"}</span>
+                    <span className="sm:hidden">Ferretería Lozmar</span>
+                    {settings?.phone && (
+                        <span className="hidden md:inline-flex items-center gap-1"><Phone className="w-3 h-3" /> {settings.phone}</span>
+                    )}
                 </div>
             </div>
             <div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
@@ -76,22 +79,18 @@ export default function Header() {
                             </div>
                         </div>
                     </div>
+                    <NavLink to="/contacto" className={({ isActive }) => `hover:text-[#f26522] ${isActive ? "text-[#f26522]" : ""}`} data-testid="nav-contact">Contacto</NavLink>
                 </nav>
 
-                <button
-                    type="button"
-                    onClick={() => setOpen(true)}
-                    className="ml-auto lg:ml-4 relative inline-flex items-center gap-2 px-3 py-2 border-2 border-white hover:bg-[#f26522] hover:text-[#0f1419] hover:border-[#f26522]"
-                    data-testid="open-cart-button"
+                <Link
+                    to="/admin/login"
+                    className="ml-auto lg:ml-4 inline-flex items-center gap-2 px-3 py-2 border-2 border-[#f26522] text-[#f26522] hover:bg-[#f26522] hover:text-[#0f1419]"
+                    data-testid="header-admin-link"
+                    title="Acceso administrador"
                 >
-                    <ShoppingCart className="w-4 h-4" />
-                    <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline">Carrito</span>
-                    {count > 0 && (
-                        <span className="absolute -top-2 -right-2 min-w-[20px] h-5 px-1 bg-[#f26522] text-[#0f1419] text-[10px] font-bold flex items-center justify-center" data-testid="cart-count">
-                            {count}
-                        </span>
-                    )}
-                </button>
+                    <Lock className="w-4 h-4" />
+                    <span className="text-xs font-bold uppercase tracking-wider hidden sm:inline">Admin</span>
+                </Link>
 
                 <button onClick={() => setMobileOpen((o) => !o)} className="lg:hidden p-2 border-2 border-white" aria-label="Menu" data-testid="mobile-menu-btn">
                     {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -118,6 +117,7 @@ export default function Header() {
                     <div className="grid">
                         <NavLink onClick={() => setMobileOpen(false)} to="/" end className="px-4 py-3 border-t border-white/10 text-sm font-bold uppercase">Inicio</NavLink>
                         <NavLink onClick={() => setMobileOpen(false)} to="/productos" className="px-4 py-3 border-t border-white/10 text-sm font-bold uppercase">Productos</NavLink>
+                        <NavLink onClick={() => setMobileOpen(false)} to="/contacto" className="px-4 py-3 border-t border-white/10 text-sm font-bold uppercase">Contacto</NavLink>
                         {cats.map((c) => (
                             <Link
                                 key={c.id}
