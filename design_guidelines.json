@@ -1,0 +1,84 @@
+{
+  "theme": "dark_and_light_contrast",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) - Modified for Industrial Hardware",
+  "brand_name": "Ferretería Lozmar",
+  "language": "es",
+  "colors": {
+    "primary": "#F26522",
+    "primary_hover": "#D9561B",
+    "primary_foreground": "#0F1419",
+    "background_dark": "#0F1419",
+    "background_light": "#FFFFFF",
+    "background_muted": "#F3F4F6",
+    "border_dark": "rgba(255,255,255,0.15)",
+    "border_light": "rgba(15,20,25,0.15)",
+    "text_dark_theme": "#FFFFFF",
+    "text_light_theme": "#0F1419"
+  },
+  "typography": {
+    "headings_font": "Oswald",
+    "body_font": "IBM Plex Sans",
+    "rules": {
+      "h1": "text-5xl sm:text-6xl lg:text-7xl font-bold uppercase tracking-tight",
+      "h2": "text-3xl sm:text-4xl lg:text-5xl font-bold uppercase tracking-tight",
+      "h3": "text-xl sm:text-2xl font-bold uppercase",
+      "body": "text-base font-normal leading-relaxed",
+      "overlines": "text-xs font-bold uppercase tracking-[0.2em] text-[#F26522]"
+    }
+  },
+  "spacing_and_layout": {
+    "container_padding": "p-6 md:p-12",
+    "border_radius": "rounded-none",
+    "grid_strategy": "The 'Technical' Look - exposed skeleton. Use strict 1px borders between elements to mimic blueprints or engineering grids.",
+    "button_style": "rounded-none px-6 py-3 font-bold uppercase tracking-wider transition-all border-2 border-transparent hover:border-current bg-[#F26522] text-[#0F1419]"
+  },
+  "surface_strategies": {
+    "header": "Solid background #0F1419 with sharp 1px bottom border. Text in white.",
+    "cards_product": "Flat background #FFFFFF with hard 1px border #0F1419. Hover: slight translate-y-1, solid drop-shadow (e.g., 4px 4px 0px #F26522).",
+    "admin_dashboard": "Flat, dense. Grid layouts with 1px borders separating widgets. Monochromatic with #F26522 used strictly to guide primary actions."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Brutalist hover states: solid offset shadows, background color inversions, sharp transitions.",
+    "entrance": "Staggered fade-up for product grids."
+  },
+  "icons": {
+    "library": "lucide-react or @phosphor-icons/react",
+    "style": "Bold or Duotone weights to match the industrial feel."
+  },
+  "image_urls": [
+    {
+      "category": "hero_background",
+      "url": "https://static.prod-images.emergentagent.com/jobs/29a5b8f3-d19d-49ef-b87c-dbb3b6bf2cd6/images/c6c61743c3240c5f442528bd7a35d9a010b2370f93157e949cbb15cb3048285c.png",
+      "description": "Dark navy blue industrial blueprint background with architectural lines"
+    },
+    {
+      "category": "brand_illustration",
+      "url": "https://static.prod-images.emergentagent.com/jobs/29a5b8f3-d19d-49ef-b87c-dbb3b6bf2cd6/images/12ad44a63e06dc146dea958780ef6bd93423b3c6e17d76cc7fbbcc5861849e2f.png",
+      "description": "White line art illustration of a construction worker"
+    },
+    {
+      "category": "product_demo_drill",
+      "url": "https://static.prod-images.emergentagent.com/jobs/29a5b8f3-d19d-49ef-b87c-dbb3b6bf2cd6/images/7489812260bee3441003e4349680ea4bef26e4195b315d542c0aff6c2b5c441e.png",
+      "description": "High-end professional power drill on transparent background"
+    },
+    {
+      "category": "store_interior",
+      "url": "https://images.pexels.com/photos/12340557/pexels-photo-12340557.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Hardware store shelves showcasing fixtures"
+    },
+    {
+      "category": "category_tools",
+      "url": "https://images.unsplash.com/photo-1645651964715-d200ce0939cc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NzV8MHwxfHNlYXJjaHwxfHxjb25zdHJ1Y3Rpb24lMjB0b29sc3xlbnwwfHx8fDE3NzgxNDYyNDh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Construction tools on a table"
+    }
+  ],
+  "instructions_to_main_agent": {
+    "overall": "You are building an e-commerce site for 'Ferretería Lozmar', an industrial hardware store. The design language is bold, heavy-duty, and high-contrast, inspired by construction sites, blueprints, and raw materials. Do NOT use soft SaaS aesthetics. Do NOT use rounded corners. Go full Brutalism / Technical UI. All text is in Spanish.",
+    "layout_rules": "Use visible grid lines where possible (border-collapse). Containers should have solid backgrounds. Use the primary orange (#F26522) for main CTAs against dark navy (#0F1419) or white backgrounds.",
+    "frontend_components": "Use Shadcn/UI but strip away the default styling. Remove border-radius (`rounded-none`). Tables and forms in the admin panel must be dense and high-contrast.",
+    "user_panel": "Hero section must feature the blueprint image and worker illustration. Catalog grid needs strong product images with solid offset shadow on hover. Include a floating cart drawer.",
+    "admin_panel": "Strict Grid hierarchy. Use a sidebar navigation in dark navy. Main content area in light grey/white. Data tables should have sharp 1px borders.",
+    "accessibility_and_testing": "Ensure high contrast. Always include `data-testid` on interactive elements (e.g., `data-testid='add-to-cart-button'`).",
+    "components_to_avoid": "Avoid excessive glassmorphism. It doesn't fit the raw hardware vibe. Stick to solid blocks of color, sharp outlines, and technical grids."
+  }
+}
