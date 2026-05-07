@@ -8,30 +8,26 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const token = localStorage.getItem("lz_token");
-        if (!token) {
-            setLoading(false);
-            return;
-        }
+        // Probe httpOnly cookie session — the cookie itself is invisible to JS.
         api
             .get("/auth/me")
             .then((r) => setUser(r.data))
-            .catch(() => {
-                localStorage.removeItem("lz_token");
-                setUser(null);
-            })
+            .catch(() => setUser(null))
             .finally(() => setLoading(false));
     }, []);
 
     const login = async (email, password) => {
         const { data } = await api.post("/auth/login", { email, password });
-        localStorage.setItem("lz_token", data.token);
         setUser(data.user);
         return data.user;
     };
 
-    const logout = () => {
-        localStorage.removeItem("lz_token");
+    const logout = async () => {
+        try {
+            await api.post("/auth/logout");
+        } catch (_e) {
+            /* ignore */
+        }
         setUser(null);
     };
 

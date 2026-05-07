@@ -12,7 +12,7 @@ import jwt
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Query
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Query, Response
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
@@ -161,14 +161,23 @@ def now_iso() -> str:
 
 # ---------- Auth Endpoints ----------
 @api_router.post("/auth/login")
-async def login(payload: LoginInput):
+async def login(payload: LoginInput, response: Response):
     email = payload.email.lower().strip()
     user = await db.users.find_one({"email": email})
     if not user or not verify_password(payload.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Credenciales inválidas")
     token = create_access_token(user["id"], user["email"])
+    secure_cookie = os.environ.get("COOKIE_SECURE", "true").lower() == "true"
+    response.set_cookie(
+        key="access_token",
+        value=token,
+        httponly=True,
+        secure=secure_cookie,
+        samesite="lax",
+        max_age=60 * 60 * 8,
+        path="/",
+    )
     return {
-        "token": token,
         "user": {
             "id": user["id"],
             "email": user["email"],
@@ -184,7 +193,8 @@ async def me(admin=Depends(get_current_admin)):
 
 
 @api_router.post("/auth/logout")
-async def logout(admin=Depends(get_current_admin)):
+async def logout(response: Response):
+    response.delete_cookie(key="access_token", path="/")
     return {"ok": True}
 
 
@@ -610,10 +620,14 @@ async def on_shutdown():
 
 # Mount
 app.include_router(api_router)
+# CORS — credentials require explicit origins (browsers reject "*" + credentials).
+_cors_origins = os.environ.get('CORS_ORIGINS', '*').split(',')
+_cors_origins = [o.strip() for o in _cors_origins if o.strip()]
+_use_credentials = '*' not in _cors_origins
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_credentials=_use_credentials,
+    allow_origins=_cors_origins or ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )

@@ -36,7 +36,7 @@ export default function AdminLayout() {
                     <Link to="/" className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/70 hover:text-[#f26522]" data-testid="admin-go-store">
                         <ExternalLink className="w-3 h-3" /> Ver tienda
                     </Link>
-                    <button onClick={() => { logout(); nav("/admin/login"); }} className="w-full flex items-center gap-2 text-xs uppercase tracking-widest text-white hover:text-[#f26522]" data-testid="admin-logout">
+                    <button onClick={async () => { await logout(); nav("/admin/login"); }} className="w-full flex items-center gap-2 text-xs uppercase tracking-widest text-white hover:text-[#f26522]" data-testid="admin-logout">
                         <LogOut className="w-3 h-3" /> Cerrar Sesión
                     </button>
                     <div className="text-[10px] text-white/40 font-mono pt-2">{user.email}</div>
@@ -47,7 +47,7 @@ export default function AdminLayout() {
                 {/* Mobile top bar */}
                 <div className="md:hidden bg-[#0f1419] text-white p-4 flex items-center justify-between">
                     <Link to="/admin" className="font-display font-bold uppercase">Admin Lozmar</Link>
-                    <button onClick={() => { logout(); nav("/admin/login"); }} className="text-xs uppercase font-bold">Salir</button>
+                    <button onClick={async () => { await logout(); nav("/admin/login"); }} className="text-xs uppercase font-bold">Salir</button>
                 </div>
                 <div className="md:hidden flex border-b border-[#0f1419]/15 bg-white">
                     <NavLink to="/admin" end className={({ isActive }) => `flex-1 text-center text-[10px] uppercase font-bold py-3 ${isActive ? "bg-[#f26522]" : ""}`}>Dashboard</NavLink>

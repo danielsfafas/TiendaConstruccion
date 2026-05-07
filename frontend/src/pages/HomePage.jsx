@@ -68,8 +68,8 @@ export default function HomePage() {
             {/* MARQUEE */}
             <section className="bg-[#f26522] text-[#0f1419] py-3 overflow-hidden border-y-2 border-[#0f1419]">
                 <div className="marquee font-display font-bold uppercase tracking-widest text-sm">
-                    {Array.from({ length: 2 }).map((_, k) => (
-                        <div key={k} className="flex gap-12 px-6">
+                    {["a", "b"].map((k) => (
+                        <div key={`marquee-${k}`} className="flex gap-12 px-6">
                             <span>★ Truper</span><span>★ DeWalt</span><span>★ Comex</span><span>★ CEMEX</span>
                             <span>★ Foset</span><span>★ Bticino</span><span>★ Condumex</span><span>★ Deacero</span>
                             <span>★ Cresco</span><span>★ Truper</span><span>★ DeWalt</span><span>★ Comex</span>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, formatPrice } from "../lib/api";
+import { api, formatPrice, sanitizeHtml } from "../lib/api";
 import { ChevronLeft, Box, Shield, Truck, MessageCircle, Phone } from "lucide-react";
 
 export default function ProductDetailPage() {
@@ -52,7 +52,7 @@ export default function ProductDetailPage() {
                     <div className="col-span-2 flex flex-col gap-2">
                         {images.map((img, i) => (
                             <button
-                                key={i}
+                                key={`thumb-${img.slice(-32)}-${i}`}
                                 type="button"
                                 onClick={() => setActive(i)}
                                 className={`aspect-square bg-[#f3f4f6] border-2 ${active === i ? "border-[#f26522]" : "border-[#0f1419]/20"} hover:border-[#f26522]`}
@@ -82,7 +82,7 @@ export default function ProductDetailPage() {
                         {product.stock > 0 ? <span className="text-green-700">Disponible · {product.stock} en existencia</span> : <span className="text-red-600">Agotado</span>}
                     </div>
 
-                    <div className="mt-6 prose-lz text-sm text-[#0f1419]/80" dangerouslySetInnerHTML={{ __html: product.description || "" }} data-testid="product-description" />
+                    <div className="mt-6 prose-lz text-sm text-[#0f1419]/80" dangerouslySetInnerHTML={{ __html: sanitizeHtml(product.description) }} data-testid="product-description" />
 
                     <div className="mt-8 space-y-2">
                         {waLink && (

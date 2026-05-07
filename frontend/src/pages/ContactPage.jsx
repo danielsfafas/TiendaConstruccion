@@ -78,8 +78,8 @@ export default function ContactPage() {
                     <span className="text-xs font-bold uppercase tracking-[0.3em] text-[#f26522]">Atención</span>
                     <h2 className="font-display text-3xl font-bold uppercase mt-1">Horario</h2>
                     <div className="mt-5 space-y-2">
-                        {(s.hours || []).map((h, i) => (
-                            <div key={i} className="flex justify-between border-b border-white/10 pb-2 font-mono">
+                        {(s.hours || []).map((h) => (
+                            <div key={`${h.day}-${h.time}`} className="flex justify-between border-b border-white/10 pb-2 font-mono">
                                 <span className="flex items-center gap-2"><Clock className="w-4 h-4 text-[#f26522]" /> {h.day}</span>
                                 <span>{h.time}</span>
                             </div>

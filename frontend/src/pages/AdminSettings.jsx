@@ -8,20 +8,23 @@ export default function AdminSettings() {
     const [busy, setBusy] = useState(false);
 
     useEffect(() => {
-        api.get("/settings").then((r) => setForm({
-            business_name: r.data?.business_name || "",
-            tagline: r.data?.tagline || "",
-            phone: r.data?.phone || "",
-            whatsapp: r.data?.whatsapp || "",
-            email: r.data?.email || "",
-            address: r.data?.address || "",
-            city: r.data?.city || "",
-            map_url: r.data?.map_url || "",
-            facebook: r.data?.facebook || "",
-            instagram: r.data?.instagram || "",
-            about: r.data?.about || "",
-            hours: r.data?.hours?.length ? r.data.hours : [{ day: "Lunes a Viernes", time: "8:00 – 19:00" }],
-        }));
+        api.get("/settings").then((r) => {
+            const rawHours = r.data?.hours?.length ? r.data.hours : [{ day: "Lunes a Viernes", time: "8:00 – 19:00" }];
+            setForm({
+                business_name: r.data?.business_name || "",
+                tagline: r.data?.tagline || "",
+                phone: r.data?.phone || "",
+                whatsapp: r.data?.whatsapp || "",
+                email: r.data?.email || "",
+                address: r.data?.address || "",
+                city: r.data?.city || "",
+                map_url: r.data?.map_url || "",
+                facebook: r.data?.facebook || "",
+                instagram: r.data?.instagram || "",
+                about: r.data?.about || "",
+                hours: rawHours.map((h) => ({ ...h, _key: crypto.randomUUID() })),
+            });
+        });
     }, []);
 
     if (!form) return <div className="p-10 font-mono text-sm">Cargando…</div>;
@@ -32,14 +35,18 @@ export default function AdminSettings() {
         next[i] = { ...next[i], [key]: v };
         return { ...f, hours: next };
     });
-    const addHour = () => setForm((f) => ({ ...f, hours: [...f.hours, { day: "", time: "" }] }));
+    const addHour = () => setForm((f) => ({ ...f, hours: [...f.hours, { day: "", time: "", _key: crypto.randomUUID() }] }));
     const removeHour = (i) => setForm((f) => ({ ...f, hours: f.hours.filter((_, idx) => idx !== i) }));
 
     const submit = async (e) => {
         e.preventDefault();
         setBusy(true);
         try {
-            await api.put("/settings", form);
+            const payload = {
+                ...form,
+                hours: form.hours.map(({ _key, ...rest }) => rest), // strip client-only key
+            };
+            await api.put("/settings", payload);
             toast.success("Configuración guardada");
         } catch (e2) {
             toast.error(formatApiErrorDetail(e2.response?.data?.detail));
@@ -94,7 +101,7 @@ export default function AdminSettings() {
                     </div>
                     <div className="space-y-2">
                         {form.hours.map((h, i) => (
-                            <div key={i} className="grid grid-cols-12 gap-2" data-testid={`hour-row-${i}`}>
+                            <div key={h._key} className="grid grid-cols-12 gap-2" data-testid={`hour-row-${i}`}>
                                 <input value={h.day} onChange={(e) => setHour(i, "day", e.target.value)} placeholder="Día (ej. Lunes a Viernes)" className="lz-input col-span-5" data-testid={`hour-day-${i}`} />
                                 <input value={h.time} onChange={(e) => setHour(i, "time", e.target.value)} placeholder="Horario (ej. 8:00 – 19:00)" className="lz-input col-span-6" data-testid={`hour-time-${i}`} />
                                 <button type="button" onClick={() => removeHour(i)} className="col-span-1 border-2 border-[#0f1419] hover:bg-red-600 hover:text-white" data-testid={`hour-del-${i}`}>

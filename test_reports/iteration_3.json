@@ -1,0 +1,41 @@
+{
+  "summary": "Iteration 3 (code-review compliance: httpOnly cookie auth + DOMPurify) verified end-to-end. Backend: 43/43 pytest PASS — refactored TestAuth to validate cookie contract (login returns only {user}, sets access_token with HttpOnly+Secure+SameSite=lax, /me works via cookie, /me 401 without cookie, /logout clears cookie). admin_client fixture rewritten to use requests.Session() so cookies flow automatically (no Authorization header). Frontend: 19/19 critical steps PASS — admin login → dashboard, products/categories/settings nav, logout flow, cookie-based session probe via /auth/me, no localStorage tokens, DOMPurify XSS payload (<script> + onerror img) STRIPPED in product description (rendered len 16 vs 16-char safe content; window.__xssFired=false, document.title unchanged). Catalog (18 cards), product detail (sanitized HTML render), contact page (phone/wa/email cards), home (header-admin-link) all working.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home hero", "issues": ["Hero illustration still renders as a transparent/checkerboard placeholder (same issue as iteration_2). Visible in latest screenshot — checkerboard pattern instead of construction worker artwork. /app/frontend/public hero asset is missing or 0-byte. Low priority — does not affect functionality."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_lozmar_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Replace transparent hero image asset with the actual construction-worker illustration (only remaining visual polish item from iteration_2)."
+  ],
+  "critical_code_review_comments": [
+    "Excellent cookie hygiene: HttpOnly=true, Secure=true (gated by COOKIE_SECURE env), SameSite=lax, max_age=8h, path=/. Verified via Playwright BrowserContext.cookies() that document.cookie does NOT expose access_token (HttpOnly enforced).",
+    "DOMPurify integration is solid — injected <script>...</script> and <img onerror=...> payloads are completely stripped before innerHTML render. Verified by creating a real product via /api/products with malicious description and visiting the detail page (rendered HTML = '<p>safe text</p>' only, 16 chars; window.__xssFired=false, title unchanged).",
+    "get_current_admin still accepts Bearer header as fallback in addition to cookie — keeps the API testable from non-browser clients. Good defensive choice for backward compatibility.",
+    "CORS_ORIGINS in backend/.env is now an explicit comma-separated list ('https://build-commerce-3.preview.emergentagent.com,http://localhost:3000') as required by FastAPI when allow_credentials=True (wildcard is forbidden in that case).",
+    "AuthContext.jsx uses /auth/me probe on mount, no localStorage anywhere — clean. Logout calls /auth/logout (which deletes the cookie server-side) before clearing local state.",
+    "Test file: admin_client fixture is now a real Session that POSTs /auth/login and reuses cookies — matches production browser behavior 1:1. The deprecated admin_token fixture has been removed.",
+    "Minor: server.py logout endpoint calls response.delete_cookie without echoing the same secure/samesite attributes used at set time. Browsers generally tolerate this, but for strictest spec compliance set the attributes on delete_cookie too. Confirmed working in this env (Playwright cookies cleared successfully)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_lozmar_api.py — admin_client fixture rewritten to use requests.Session() with cookie auth (no Authorization header); TestAuth class refactored: test_login_success_sets_cookie_no_token_field validates Set-Cookie attrs (HttpOnly/Secure/SameSite=lax) and absence of 'token' field in response body; test_me_with_cookie verifies session has no Authorization header; test_logout_clears_cookie added to validate /logout flow end-to-end.",
+    "/app/memory/test_credentials.md — updated to reflect cookie-based auth contract (login returns only {user}, no token field; tests must use Session for cookie persistence)."
+  ],
+  "success_rate": {"backend": "100% (43/43 pytest)", "frontend": "100% (19/19 critical steps including XSS sanitization)"},
+  "test_credentials": "admin@lozmar.com / lozmar2026 — loaded via os.getenv from /app/backend/.env (ADMIN_EMAIL/ADMIN_PASSWORD). VALIDATED.",
+  "seed_data_creation": "No new seeds created. Test product TEST_XSS_PROD (id a878...b1f4) was created and immediately deleted during XSS sanitization test — DB clean.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Auth model is cookie-based: backend sets httpOnly access_token on /api/auth/login (HttpOnly+Secure+SameSite=lax, 8h). Login response body has ONLY {user}; NO 'token' field — assert this in tests. /api/auth/me reads cookie OR Bearer header (fallback). /api/auth/logout deletes cookie. Frontend uses axios withCredentials:true and AuthContext probes /auth/me on mount. NO localStorage anywhere. DOMPurify is wired in /app/frontend/src/lib/api.js (sanitizeHtml helper) and used in ProductDetailPage (data-testid='product-description') + RichTextEditor. Frontend route is /productos (not /catalogo). Product detail route is /producto/:id. Contact page testids: contact-card-phone, contact-card-wa, contact-card-email, open-map. Settings testid: admin-settings-page. Admin nav testids: admin-nav-dashboard, admin-nav-products, admin-nav-categories, admin-nav-settings. Hero image on home is still a transparent placeholder (same iteration_2 issue).",
+  "rca of the issue": "No bugs found in iteration 3. The two changes verified: (1) Cookie-based auth — verified via pytest (Set-Cookie header parsing for HttpOnly/Secure/SameSite=lax, login response shape, /me cookie+401, logout flow) and via Playwright (BrowserContext.cookies() confirms HttpOnly=true; document.cookie does NOT contain access_token; logout clears cookie; localStorage stays empty throughout). (2) DOMPurify — verified by creating a real product with description containing <script>window.__xssFired=true;document.title=\"HACKED\";</script><img src=x onerror=window.__xssOnError=true>, then loading the detail page and reading the rendered DOM. After sanitization, only <p>safe text</p> remained (16 chars). xssFired and xssOnError stayed false; document.title unchanged. Test product was deleted post-verification."
+}

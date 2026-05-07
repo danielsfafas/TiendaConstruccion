@@ -248,7 +248,7 @@ function ProductDialog({ initial, cats, onClose, onSaved }) {
                         </div>
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                             {form.images.map((img, i) => (
-                                <div className="img-preview" key={i} data-testid={`prod-img-${i}`}>
+                                <div className="img-preview" key={`${img.slice(-32)}-${i}`} data-testid={`prod-img-${i}`}>
                                     <img src={img} alt="" />
                                     <button type="button" onClick={() => removeImg(i)} aria-label="Quitar"><X className="w-3 h-3 mx-auto" /></button>
                                 </div>

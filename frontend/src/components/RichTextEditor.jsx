@@ -1,26 +1,35 @@
 import { useEffect, useRef } from "react";
+import DOMPurify from "dompurify";
 import { Bold, Italic, List, ListOrdered, Underline, Heading2 } from "lucide-react";
 
 /**
- * Lightweight contentEditable rich text editor.
+ * Lightweight contentEditable rich text editor with sanitised HTML output.
  * value: HTML string. onChange(html).
  */
+const SANITIZE_OPTS = {
+    ALLOWED_TAGS: ["p", "br", "strong", "em", "u", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "span"],
+    ALLOWED_ATTR: [],
+};
+
+const sanitize = (html) => DOMPurify.sanitize(html || "", SANITIZE_OPTS);
+
 export default function RichTextEditor({ value, onChange }) {
     const ref = useRef(null);
 
     useEffect(() => {
-        if (ref.current && ref.current.innerHTML !== (value || "")) {
-            ref.current.innerHTML = value || "";
+        const safe = sanitize(value);
+        if (ref.current && ref.current.innerHTML !== safe) {
+            ref.current.innerHTML = safe;
         }
     }, [value]);
 
     const exec = (cmd, arg = null) => {
         document.execCommand(cmd, false, arg);
-        if (ref.current) onChange(ref.current.innerHTML);
+        if (ref.current) onChange(sanitize(ref.current.innerHTML));
     };
 
     const handleInput = () => {
-        if (ref.current) onChange(ref.current.innerHTML);
+        if (ref.current) onChange(sanitize(ref.current.innerHTML));
     };
 
     return (

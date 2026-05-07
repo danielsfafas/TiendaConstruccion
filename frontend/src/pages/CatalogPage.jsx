@@ -60,7 +60,9 @@ export default function CatalogPage({ categoryMode = false }) {
         return null;
     }, [cats, categoryId, categoryMode, slug]);
 
-    const heading = currentCat ? currentCat.name : (q ? `Resultados para "${q}"` : "Todos los productos");
+    let heading = "Todos los productos";
+    if (currentCat) heading = currentCat.name;
+    else if (q) heading = `Resultados para "${q}"`;
 
     return (
         <div className="max-w-7xl mx-auto px-4 py-10" data-testid="catalog-page">
@@ -157,22 +159,30 @@ export default function CatalogPage({ categoryMode = false }) {
                 </aside>
 
                 <main className="lg:col-span-9">
-                    {loading ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                            {Array.from({ length: 6 }).map((_, i) => (
-                                <div key={i} className="aspect-[3/4] border border-[#0f1419] bg-[#f3f4f6] animate-pulse" />
-                            ))}
-                        </div>
-                    ) : items.length === 0 ? (
-                        <div className="border-2 border-dashed border-[#0f1419]/30 p-12 text-center">
-                            <div className="font-display text-2xl font-bold uppercase">Sin resultados</div>
-                            <p className="text-sm text-[#0f1419]/60 mt-2">Prueba con otros filtros o búsqueda diferente.</p>
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 stagger">
-                            {items.map((p) => <ProductCard key={p.id} product={p} />)}
-                        </div>
-                    )}
+                    {(() => {
+                        if (loading) {
+                            return (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                                    {["s1", "s2", "s3", "s4", "s5", "s6"].map((k) => (
+                                        <div key={k} className="aspect-[3/4] border border-[#0f1419] bg-[#f3f4f6] animate-pulse" />
+                                    ))}
+                                </div>
+                            );
+                        }
+                        if (items.length === 0) {
+                            return (
+                                <div className="border-2 border-dashed border-[#0f1419]/30 p-12 text-center">
+                                    <div className="font-display text-2xl font-bold uppercase">Sin resultados</div>
+                                    <p className="text-sm text-[#0f1419]/60 mt-2">Prueba con otros filtros o búsqueda diferente.</p>
+                                </div>
+                            );
+                        }
+                        return (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 stagger">
+                                {items.map((p) => <ProductCard key={p.id} product={p} />)}
+                            </div>
+                        );
+                    })()}
                 </main>
             </div>
         </div>

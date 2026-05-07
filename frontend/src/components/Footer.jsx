@@ -66,8 +66,8 @@ export default function Footer() {
                 <div>
                     <div className="text-xs font-bold uppercase tracking-[0.3em] text-[#f26522] mb-4">Horario</div>
                     <ul className="space-y-1 text-sm text-white/80 font-mono">
-                        {(s?.hours || []).map((h, i) => (
-                            <li key={i} className="flex justify-between gap-2"><span>{h.day}</span><span>{h.time}</span></li>
+                        {(s?.hours || []).map((h) => (
+                            <li key={`${h.day}-${h.time}`} className="flex justify-between gap-2"><span>{h.day}</span><span>{h.time}</span></li>
                         ))}
                     </ul>
                 </div>

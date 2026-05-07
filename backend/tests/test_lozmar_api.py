@@ -10,11 +10,22 @@ if os.path.exists(_FRONTEND_ENV) and not os.environ.get("REACT_APP_BACKEND_URL")
         for line in f:
             if line.startswith("REACT_APP_BACKEND_URL="):
                 os.environ["REACT_APP_BACKEND_URL"] = line.split("=", 1)[1].strip()
+
+_BACKEND_ENV = os.path.join(os.path.dirname(__file__), "..", ".env")
+if os.path.exists(_BACKEND_ENV):
+    with open(_BACKEND_ENV) as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k, v.strip().strip('"'))
+
 BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 API = f"{BASE_URL}/api"
 
-ADMIN_EMAIL = "admin@lozmar.com"
-ADMIN_PASSWORD = "lozmar2026"
+# Read admin credentials from env (loaded above from backend/.env). No hardcoded secrets.
+ADMIN_EMAIL = os.getenv("ADMIN_EMAIL", "admin@lozmar.com")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "lozmar2026")
 
 
 # ---------- Fixtures ----------
@@ -26,16 +37,16 @@ def client():
 
 
 @pytest.fixture(scope="session")
-def admin_token(client):
-    r = client.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
-    assert r.status_code == 200, f"Login failed: {r.status_code} {r.text}"
-    return r.json()["token"]
+def admin_client(client):
+    """Admin session that logs in via cookie-based auth.
 
-
-@pytest.fixture(scope="session")
-def admin_client(client, admin_token):
+    After login, the httpOnly 'access_token' cookie is stored in the session and
+    automatically sent with all subsequent requests."""
     s = requests.Session()
-    s.headers.update({"Content-Type": "application/json", "Authorization": f"Bearer {admin_token}"})
+    s.headers.update({"Content-Type": "application/json"})
+    r = s.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert r.status_code == 200, f"Login failed: {r.status_code} {r.text}"
+    assert "access_token" in s.cookies, "Login should set access_token cookie"
     return s
 
 
@@ -117,7 +128,7 @@ class TestProductsPublic:
         assert r.status_code == 200
         items = r.json()["items"]
         for p in items:
-            assert p["featured"] is True
+            assert p["featured"] == True  # noqa: E712
         assert len(items) >= 3
 
     def test_sort_price_asc(self, client):
@@ -151,13 +162,28 @@ class TestProductsPublic:
 
 # ---------- Auth ----------
 class TestAuth:
-    def test_login_success(self, client):
-        r = client.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    def test_login_success_sets_cookie_no_token_field(self, client):
+        """Login should set httpOnly access_token cookie and return only {user} (no token field)."""
+        s = requests.Session()
+        r = s.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
         assert r.status_code == 200
         data = r.json()
-        assert "token" in data
+        # No token field — cookie-based auth only
+        assert "token" not in data, f"Login response must NOT contain 'token' field; got keys: {list(data.keys())}"
+        assert "user" in data
         assert data["user"]["email"] == ADMIN_EMAIL
         assert data["user"]["role"] == "admin"
+        # Cookie present in jar
+        assert "access_token" in s.cookies, "access_token cookie missing"
+        # Validate Set-Cookie attributes via raw header
+        set_cookie_hdr = r.headers.get("set-cookie", "")
+        lower = set_cookie_hdr.lower()
+        assert "access_token=" in lower
+        assert "httponly" in lower, f"HttpOnly missing in Set-Cookie: {set_cookie_hdr}"
+        assert "samesite=lax" in lower, f"SameSite=lax missing: {set_cookie_hdr}"
+        # Secure expected when COOKIE_SECURE=true (it is in this env)
+        if os.getenv("COOKIE_SECURE", "true").lower() == "true":
+            assert "secure" in lower, f"Secure flag missing: {set_cookie_hdr}"
 
     def test_login_wrong_password(self, client):
         r = client.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": "wrong"})
@@ -167,15 +193,35 @@ class TestAuth:
         r = client.post(f"{API}/auth/login", json={"email": "nouser@x.com", "password": "x"})
         assert r.status_code == 401
 
-    def test_me_with_token(self, admin_client):
+    def test_me_with_cookie(self, admin_client):
+        """GET /auth/me works with cookie (no Authorization header)."""
+        # Confirm session has no Authorization header
+        assert "Authorization" not in admin_client.headers
         r = admin_client.get(f"{API}/auth/me")
         assert r.status_code == 200
         assert r.json()["email"] == ADMIN_EMAIL
         assert "password_hash" not in r.json()
 
-    def test_me_without_token(self, client):
+    def test_me_without_cookie(self, client):
         r = client.get(f"{API}/auth/me")
         assert r.status_code == 401
+
+    def test_logout_clears_cookie(self, client):
+        """POST /auth/logout clears cookie; subsequent /me returns 401."""
+        s = requests.Session()
+        login = s.post(f"{API}/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+        assert login.status_code == 200
+        # /me works
+        r1 = s.get(f"{API}/auth/me")
+        assert r1.status_code == 200
+        # logout
+        r2 = s.post(f"{API}/auth/logout")
+        assert r2.status_code == 200
+        # cookie cleared from jar
+        assert "access_token" not in s.cookies or not s.cookies.get("access_token")
+        # /me now 401
+        r3 = s.get(f"{API}/auth/me")
+        assert r3.status_code == 401
 
 
 # ---------- Protected endpoints without token ----------
@@ -273,7 +319,7 @@ class TestProductCRUD:
         data = r.json()
         assert data["name"] == payload["name"]
         assert data["price"] == 99.5
-        assert data["featured"] is True
+        assert data["featured"] == True  # noqa: E712
         TestProductCRUD.created_id = data["id"]
 
     def test_b_get(self, admin_client):

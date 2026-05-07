@@ -1,15 +1,12 @@
 import axios from "axios";
+import DOMPurify from "dompurify";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
 
-export const api = axios.create({ baseURL: API });
-
-api.interceptors.request.use((config) => {
-    const token = localStorage.getItem("lz_token");
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    return config;
-});
+// withCredentials sends/receives the httpOnly access_token cookie. Tokens are
+// never accessible from JS — defense against XSS exfiltration.
+export const api = axios.create({ baseURL: API, withCredentials: true });
 
 export function formatApiErrorDetail(detail) {
     if (detail == null) return "Algo salió mal. Intenta de nuevo.";
@@ -38,4 +35,13 @@ export function fileToDataUrl(file) {
         reader.onerror = reject;
         reader.readAsDataURL(file);
     });
+}
+
+const SANITIZE_OPTS = {
+    ALLOWED_TAGS: ["p", "br", "strong", "em", "u", "ul", "ol", "li", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "a", "span"],
+    ALLOWED_ATTR: ["href", "title", "target", "rel"],
+};
+
+export function sanitizeHtml(html) {
+    return DOMPurify.sanitize(html || "", SANITIZE_OPTS);
 }
