@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, formatPrice } from "../lib/api";
-import { Package, FolderTree, AlertTriangle, Star, DollarSign, Clock } from "lucide-react";
+import { Package, FolderTree, AlertTriangle, Star, DollarSign, Clock, ShoppingCart, Receipt } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function AdminDashboard() {
@@ -21,25 +21,53 @@ export default function AdminDashboard() {
 
     return (
         <div className="p-6 md:p-10" data-testid="admin-dashboard">
-            <div className="border-b-2 border-[#0f1419] pb-4 mb-8">
+            <div className="border-b-2 border-[var(--lz-navy)] pb-4 mb-8">
                 <span className="lz-section-label">Resumen</span>
                 <h1 className="font-display text-4xl font-bold uppercase">Dashboard</h1>
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 border-2 border-[#0f1419] bg-white">
+            <div className="mb-6 flex flex-wrap gap-3">
+                <Link to="/admin/pos" className="lz-btn lz-btn-primary" data-testid="dash-go-pos">
+                    <ShoppingCart className="w-4 h-4" /> Punto de venta
+                </Link>
+                <Link to="/admin/cortes" className="lz-btn lz-btn-outline" data-testid="dash-go-cortes">
+                    <Receipt className="w-4 h-4" /> Cortes de caja
+                </Link>
+                {stats.cash_session_open && (
+                    <span className="inline-flex items-center px-3 py-2 text-xs font-bold uppercase bg-green-100 text-green-800 border border-green-800">
+                        Caja abierta
+                    </span>
+                )}
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div className="border-2 border-[var(--lz-navy)] bg-white p-5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--lz-orange)]">Ventas hoy</div>
+                    <div className="font-display text-3xl font-bold mt-1">{stats.sales_today_count ?? 0}</div>
+                    <div className="text-xs text-[var(--lz-navy)]/60 mt-1">{formatPrice(stats.sales_today_total ?? 0)}</div>
+                </div>
+                <div className="border-2 border-[var(--lz-navy)] bg-white p-5">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--lz-orange)]">Turno de caja</div>
+                    <div className="font-display text-xl font-bold mt-1 uppercase">
+                        {stats.cash_session_open ? "Abierto" : "Cerrado"}
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid grid-cols-2 lg:grid-cols-4 border-2 border-[var(--lz-navy)] bg-white">
                 {cards.map((c, idx) => (
-                    <div key={c.t} className={`p-5 ${idx < cards.length - 1 ? "lg:border-r border-[#0f1419]/20" : ""} ${idx % 2 === 0 ? "border-r border-[#0f1419]/20 lg:border-r" : ""} ${idx < 2 ? "border-b border-[#0f1419]/20 lg:border-b-0" : ""}`} data-testid={`stat-card-${idx}`}>
-                        <div className="flex items-center gap-2 text-[#f26522]">{c.i}<span className="text-[10px] font-bold uppercase tracking-widest">{c.t}</span></div>
+                    <div key={c.t} className={`p-5 ${idx < cards.length - 1 ? "lg:border-r border-[var(--lz-navy)]/20" : ""} ${idx % 2 === 0 ? "border-r border-[var(--lz-navy)]/20 lg:border-r" : ""} ${idx < 2 ? "border-b border-[var(--lz-navy)]/20 lg:border-b-0" : ""}`} data-testid={`stat-card-${idx}`}>
+                        <div className="flex items-center gap-2 text-[var(--lz-orange)]">{c.i}<span className="text-[10px] font-bold uppercase tracking-widest">{c.t}</span></div>
                         <div className="font-display text-4xl font-bold mt-2">{c.v}</div>
-                        <div className="text-xs text-[#0f1419]/60 mt-1">{c.sub}</div>
+                        <div className="text-xs text-[var(--lz-navy)]/60 mt-1">{c.sub}</div>
                     </div>
                 ))}
             </div>
 
             <div className="mt-8 grid lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 border-2 border-[#0f1419] bg-white">
-                    <div className="bg-[#0f1419] text-white px-4 py-3 flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-[#f26522]" />
+                <div className="lg:col-span-2 border-2 border-[var(--lz-navy)] bg-white">
+                    <div className="bg-[var(--lz-navy)] text-white px-4 py-3 flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-[var(--lz-orange)]" />
                         <span className="text-xs font-bold uppercase tracking-widest">Productos recientes</span>
                     </div>
                     <table className="w-full text-sm">
@@ -53,30 +81,30 @@ export default function AdminDashboard() {
                         <tbody className="divide-y divide-[#0f1419]/15">
                             {stats.recent_products.map((p) => (
                                 <tr key={p.id} className="hover:bg-[#f3f4f6]">
-                                    <td className="p-3"><Link to={`/admin/productos`} className="font-bold hover:text-[#f26522]">{p.name}</Link></td>
+                                    <td className="p-3"><Link to={`/admin/productos`} className="font-bold hover:text-[var(--lz-orange)]">{p.name}</Link></td>
                                     <td className="p-3 font-mono">{formatPrice(p.price)}</td>
                                     <td className="p-3 font-mono">{p.stock}</td>
                                 </tr>
                             ))}
                             {stats.recent_products.length === 0 && (
-                                <tr><td colSpan={3} className="p-6 text-center text-[#0f1419]/60">Sin productos</td></tr>
+                                <tr><td colSpan={3} className="p-6 text-center text-[var(--lz-navy)]/60">Sin productos</td></tr>
                             )}
                         </tbody>
                     </table>
                 </div>
 
-                <div className="border-2 border-[#0f1419] bg-white">
-                    <div className="bg-[#0f1419] text-white px-4 py-3 flex items-center gap-2">
-                        <DollarSign className="w-4 h-4 text-[#f26522]" />
+                <div className="border-2 border-[var(--lz-navy)] bg-white">
+                    <div className="bg-[var(--lz-navy)] text-white px-4 py-3 flex items-center gap-2">
+                        <DollarSign className="w-4 h-4 text-[var(--lz-orange)]" />
                         <span className="text-xs font-bold uppercase tracking-widest">Inventario</span>
                     </div>
                     <div className="p-5">
-                        <div className="text-xs uppercase tracking-widest text-[#0f1419]/60 font-bold">Valor total inventario</div>
+                        <div className="text-xs uppercase tracking-widest text-[var(--lz-navy)]/60 font-bold">Valor total inventario</div>
                         <div className="font-display text-3xl font-bold mt-1" data-testid="inventory-value">{formatPrice(stats.inventory_value)}</div>
-                        <div className="mt-5 text-xs uppercase tracking-widest text-[#0f1419]/60 font-bold">Por categoría</div>
+                        <div className="mt-5 text-xs uppercase tracking-widest text-[var(--lz-navy)]/60 font-bold">Por categoría</div>
                         <ul className="mt-2 space-y-1">
                             {stats.by_category.slice(0, 8).map((row) => (
-                                <li key={row.category} className="flex justify-between text-sm border-b border-[#0f1419]/10 py-1">
+                                <li key={row.category} className="flex justify-between text-sm border-b border-[var(--lz-navy)]/10 py-1">
                                     <span>{row.category}</span>
                                     <span className="font-mono font-bold">{row.count}</span>
                                 </li>

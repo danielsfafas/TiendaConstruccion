@@ -8,12 +8,14 @@ export function AuthProvider({ children }) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        // Probe httpOnly cookie session — the cookie itself is invisible to JS.
+        const onReplaced = () => setUser(null);
+        window.addEventListener("lozmar:session-replaced", onReplaced);
         api
             .get("/auth/me")
             .then((r) => setUser(r.data))
             .catch(() => setUser(null))
             .finally(() => setLoading(false));
+        return () => window.removeEventListener("lozmar:session-replaced", onReplaced);
     }, []);
 
     const login = async (email, password) => {

@@ -1,0 +1,56 @@
+# Despliegue EC2: CORS por defecto para el front en :3002. El API público va también por :3002/nginx (/api).
+# En local sin proxy: define REACT_APP_BACKEND_URL=http://localhost:8001 para el build del front (opcional si usas compose con proxy).
+services:
+  mongo:
+    image: mongo:7
+    container_name: lozmar-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  backend:
+    image: ${DOCKERHUB_USER:-danielortegalozano}/lozmar-backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lozmar-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: lozmar_db
+      JWT_SECRET: ${JWT_SECRET:-cambia_esto_en_ec2}
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://3.133.24.29:3002}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@lozmar.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-lozmar2026}
+    ports:
+      - "8001:8001"
+
+  frontend:
+    image: ${DOCKERHUB_USER:-danielortegalozano}/lozmar-frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Vacío = mismo origen vía proxy nginx (/api → backend). Override solo para builds especiales.
+        REACT_APP_BACKEND_URL: ${REACT_APP_BACKEND_URL:-}
+    container_name: lozmar-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3002:80"
+
+volumes:
+  mongo_data:

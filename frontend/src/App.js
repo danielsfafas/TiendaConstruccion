@@ -1,4 +1,5 @@
 import "@/App.css";
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import { Toaster } from "sonner";
 import { AuthProvider } from "./context/AuthContext";
@@ -15,18 +16,31 @@ import AdminDashboard from "./pages/AdminDashboard";
 import AdminProducts from "./pages/AdminProducts";
 import AdminCategories from "./pages/AdminCategories";
 import AdminSettings from "./pages/AdminSettings";
+import AdminPosPage from "./pages/AdminPosPage";
+import AdminCortesPage from "./pages/AdminCortesPage";
+import { api } from "./lib/api";
+import { applyStoreTheme, DEFAULT_STORE_THEME_ID } from "./lib/storeThemes";
 
 function StoreShell() {
     return (
-        <>
+        <div className="w-full min-w-0 overflow-x-hidden">
             <Header />
             <Outlet />
             <Footer />
-        </>
+        </div>
     );
 }
 
 function App() {
+    useEffect(() => {
+        applyStoreTheme(DEFAULT_STORE_THEME_ID);
+        api.get("/settings")
+            .then((r) => applyStoreTheme(r.data?.store_theme_id || DEFAULT_STORE_THEME_ID))
+            .catch(() => {
+                // Mantiene tema por defecto si no se pudo cargar la configuración pública.
+            });
+    }, []);
+
     return (
         <div className="App">
             <AuthProvider>
@@ -46,6 +60,8 @@ function App() {
                         <Route path="/admin" element={<AdminLayout />}>
                             <Route index element={<AdminDashboard />} />
                             <Route path="productos" element={<AdminProducts />} />
+                            <Route path="pos" element={<AdminPosPage />} />
+                            <Route path="cortes" element={<AdminCortesPage />} />
                             <Route path="categorias" element={<AdminCategories />} />
                             <Route path="configuracion" element={<AdminSettings />} />
                         </Route>

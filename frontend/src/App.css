@@ -47,10 +47,10 @@
 
 /* Hero blueprint */
 .hero-blueprint {
-    background-color: #0f1419;
+    background-color: var(--lz-navy);
     background-image:
-        linear-gradient(rgba(242,101,34,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(242,101,34,0.06) 1px, transparent 1px);
+        linear-gradient(color-mix(in srgb, var(--lz-orange) 12%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--lz-orange) 12%, transparent) 1px, transparent 1px);
     background-size: 56px 56px;
     position: relative;
     overflow: hidden;
@@ -59,7 +59,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 30% 20%, rgba(242,101,34,0.18), transparent 60%);
+    background: radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--lz-orange) 30%, transparent), transparent 60%);
     pointer-events: none;
 }
 

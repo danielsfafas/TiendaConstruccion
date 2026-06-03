@@ -43,7 +43,7 @@ export default function ProductDetailPage() {
 
     return (
         <div className="max-w-7xl mx-auto px-4 py-8" data-testid="product-detail">
-            <Link to="/productos" className="inline-flex items-center gap-1 text-xs uppercase tracking-widest font-bold mb-6 hover:text-[#f26522]" data-testid="back-to-catalog">
+            <Link to="/productos" className="inline-flex items-center gap-1 text-xs uppercase tracking-widest font-bold mb-6 hover:text-[var(--lz-orange)]" data-testid="back-to-catalog">
                 <ChevronLeft className="w-4 h-4" /> Volver al catálogo
             </Link>
             <div className="grid lg:grid-cols-12 gap-10">
@@ -55,34 +55,31 @@ export default function ProductDetailPage() {
                                 key={`thumb-${img.slice(-32)}-${i}`}
                                 type="button"
                                 onClick={() => setActive(i)}
-                                className={`aspect-square bg-[#f3f4f6] border-2 ${active === i ? "border-[#f26522]" : "border-[#0f1419]/20"} hover:border-[#f26522]`}
+                                className={`aspect-square bg-[#f3f4f6] border-2 ${active === i ? "border-[var(--lz-orange)]" : "border-[var(--lz-navy)]/20"} hover:border-[var(--lz-orange)]`}
                                 data-testid={`gallery-thumb-${i}`}
                             >
                                 <img src={img} alt={`thumb ${i}`} className="w-full h-full object-cover" />
                             </button>
                         ))}
                     </div>
-                    <div className="col-span-10 aspect-square bg-[#f3f4f6] border-2 border-[#0f1419] overflow-hidden">
+                    <div className="col-span-10 aspect-square bg-[#f3f4f6] border-2 border-[var(--lz-navy)] overflow-hidden">
                         {images[active] ? (
                             <img src={images[active]} alt={product.name} className="w-full h-full object-cover" data-testid="gallery-main" />
                         ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[#0f1419]/30"><Box className="w-24 h-24" /></div>
+                            <div className="w-full h-full flex items-center justify-center text-[var(--lz-navy)]/30"><Box className="w-24 h-24" /></div>
                         )}
                     </div>
                 </div>
                 {/* Info */}
                 <div className="lg:col-span-5">
                     {product.brand && (
-                        <div className="text-xs font-bold uppercase tracking-[0.3em] text-[#f26522] mb-2">{product.brand}</div>
+                        <div className="text-xs font-bold uppercase tracking-[0.3em] text-[var(--lz-orange)] mb-2">{product.brand}</div>
                     )}
                     <h1 className="font-display text-3xl md:text-4xl font-bold uppercase leading-tight" data-testid="product-name">{product.name}</h1>
-                    {product.sku && <div className="font-mono text-xs text-[#0f1419]/60 mt-2">SKU: {product.sku}</div>}
+                    {product.sku && <div className="font-mono text-xs text-[var(--lz-navy)]/60 mt-2">SKU: {product.sku}</div>}
                     <div className="font-display text-5xl font-bold mt-6" data-testid="product-price">{formatPrice(product.price)}</div>
-                    <div className="mt-2 text-xs uppercase tracking-widest font-bold" data-testid="product-stock">
-                        {product.stock > 0 ? <span className="text-green-700">Disponible · {product.stock} en existencia</span> : <span className="text-red-600">Agotado</span>}
-                    </div>
 
-                    <div className="mt-6 prose-lz text-sm text-[#0f1419]/80" dangerouslySetInnerHTML={{ __html: sanitizeHtml(product.description) }} data-testid="product-description" />
+                    <div className="mt-6 prose-lz text-sm text-[var(--lz-navy)]/80" dangerouslySetInnerHTML={{ __html: sanitizeHtml(product.description) }} data-testid="product-description" />
 
                     <div className="mt-8 space-y-2">
                         {waLink && (
@@ -101,20 +98,20 @@ export default function ProductDetailPage() {
                     </div>
 
                     <div className="mt-8 grid grid-cols-3 gap-3 text-center text-xs uppercase tracking-wider font-bold">
-                        <div className="p-3 border border-[#0f1419]"><Truck className="w-5 h-5 mx-auto mb-1 text-[#f26522]" />Entrega rápida</div>
-                        <div className="p-3 border border-[#0f1419]"><Shield className="w-5 h-5 mx-auto mb-1 text-[#f26522]" />Garantía</div>
-                        <div className="p-3 border border-[#0f1419]"><Box className="w-5 h-5 mx-auto mb-1 text-[#f26522]" />Original</div>
+                        <div className="p-3 border border-[var(--lz-navy)]"><Truck className="w-5 h-5 mx-auto mb-1 text-[var(--lz-orange)]" />Entrega rápida</div>
+                        <div className="p-3 border border-[var(--lz-navy)]"><Shield className="w-5 h-5 mx-auto mb-1 text-[var(--lz-orange)]" />Garantía</div>
+                        <div className="p-3 border border-[var(--lz-navy)]"><Box className="w-5 h-5 mx-auto mb-1 text-[var(--lz-orange)]" />Original</div>
                     </div>
 
                     {Object.keys(product.specifications || {}).length > 0 && (
-                        <div className="mt-8 border-2 border-[#0f1419]">
-                            <div className="bg-[#0f1419] text-white px-4 py-2 text-xs font-bold uppercase tracking-widest">Especificaciones</div>
+                        <div className="mt-8 border-2 border-[var(--lz-navy)]">
+                            <div className="bg-[var(--lz-navy)] text-white px-4 py-2 text-xs font-bold uppercase tracking-widest">Especificaciones</div>
                             <table className="w-full text-sm" data-testid="product-specs">
                                 <tbody>
                                     {Object.entries(product.specifications).map(([k, v], idx) => (
                                         <tr key={k} className={idx % 2 ? "bg-[#f3f4f6]" : ""}>
-                                            <td className="py-2 px-4 font-bold uppercase text-xs w-1/3 border-t border-[#0f1419]/20">{k}</td>
-                                            <td className="py-2 px-4 border-t border-[#0f1419]/20">{String(v)}</td>
+                                            <td className="py-2 px-4 font-bold uppercase text-xs w-1/3 border-t border-[var(--lz-navy)]/20">{k}</td>
+                                            <td className="py-2 px-4 border-t border-[var(--lz-navy)]/20">{String(v)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -130,7 +127,7 @@ export default function ProductDetailPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         {related.map((p) => (
                             <Link key={p.id} to={`/producto/${p.id}`} className="lz-card block" data-testid={`related-${p.id}`}>
-                                <div className="aspect-square bg-[#f3f4f6] border-b border-[#0f1419] overflow-hidden">
+                                <div className="aspect-square bg-[#f3f4f6] border-b border-[var(--lz-navy)] overflow-hidden">
                                     {p.images?.[0] && <img src={p.images[0]} alt={p.name} className="w-full h-full object-cover" />}
                                 </div>
                                 <div className="p-4">

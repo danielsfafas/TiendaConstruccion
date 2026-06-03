@@ -1,0 +1,75 @@
+# Copia de docker-compose.yml + HTTPS solo en el puerto 443 (el frontend no expone 3002).
+# En el servidor, junto a este YAML, deben existir (rutas relativas):
+#   ./docker/nginx.https.conf  — fichero de nginx (copiar desde el repo). Si el primer `up`
+#       se hizo sin este fichero, Docker pudo crear un directorio con ese nombre; en ese caso:
+#       rm -rf docker/nginx.https.conf && mkdir -p docker && (crear de nuevo el .conf)
+#   ./ssl/fullchain.pem y ./ssl/privkey.pem  — certificado (p. ej. Let's Encrypt) y clave
+# Arranque: docker compose -f docker-compose.443.yml up -d
+#
+# Ajusta CORS_ORIGINS para incluir tu URL https (sin path), p. ej. https://tudominio.com
+# Con HTTPS conviene COOKIE_SECURE=true (valor por defecto abajo).
+services:
+  mongo:
+    image: mongo:7
+    container_name: lozmar-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  backend:
+    image: ${DOCKERHUB_USER:-danielortegalozano}/lozmar-backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lozmar-backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: lozmar_db
+      JWT_SECRET: ${JWT_SECRET:-cambia_esto_en_ec2}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://3.133.24.29}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@lozmar.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-lozmar2026}
+    ports:
+      - "8001:8001"
+
+  frontend:
+    image: ${DOCKERHUB_USER:-danielortegalozano}/lozmar-frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_BACKEND_URL: ${REACT_APP_BACKEND_URL:-}
+    container_name: lozmar-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    # Sin ports: solo nginx-ssl (443) accede al front por la red de compose.
+
+  # Terminación TLS; el tráfico llega al mismo nginx del frontend (incluye /api vía proxy interno).
+  nginx-ssl:
+    image: nginx:1.27-alpine
+    container_name: lozmar-nginx-ssl
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    ports:
+      - "443:443"
+    volumes:
+      - ./docker/nginx.https.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+
+volumes:
+  mongo_data:

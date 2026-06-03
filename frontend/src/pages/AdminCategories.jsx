@@ -40,7 +40,7 @@ export default function AdminCategories() {
 
     return (
         <div className="p-6 md:p-10" data-testid="admin-categories-page">
-            <div className="border-b-2 border-[#0f1419] pb-4 mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div className="border-b-2 border-[var(--lz-navy)] pb-4 mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <span className="lz-section-label">Departamentos</span>
                     <h1 className="font-display text-4xl font-bold uppercase">Categorías</h1>
@@ -50,10 +50,10 @@ export default function AdminCategories() {
                 </button>
             </div>
 
-            <div className="border-2 border-[#0f1419] bg-white">
+            <div className="border-2 border-[var(--lz-navy)] bg-white">
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="bg-[#0f1419] text-white text-[10px] uppercase tracking-widest">
+                        <tr className="bg-[var(--lz-navy)] text-white text-[10px] uppercase tracking-widest">
                             <th className="p-3"></th>
                             <th className="p-3 text-left">Nombre</th>
                             <th className="p-3 text-left">Slug</th>
@@ -66,8 +66,8 @@ export default function AdminCategories() {
                             <tr key={c.id} data-testid={`admin-cat-row-${c.slug}`}>
                                 <td className="p-2 w-16">
                                     <div className="flex flex-col items-center gap-0.5">
-                                        <button onClick={() => move(idx, -1)} disabled={idx === 0} className="text-xs disabled:opacity-30 hover:text-[#f26522]" data-testid={`cat-up-${c.slug}`}><ChevronUp className="w-3 h-3" /></button>
-                                        <button onClick={() => move(idx, 1)} disabled={idx === items.length - 1} className="text-xs disabled:opacity-30 hover:text-[#f26522]" data-testid={`cat-down-${c.slug}`}><ChevronDown className="w-3 h-3" /></button>
+                                        <button onClick={() => move(idx, -1)} disabled={idx === 0} className="text-xs disabled:opacity-30 hover:text-[var(--lz-orange)]" data-testid={`cat-up-${c.slug}`}><ChevronUp className="w-3 h-3" /></button>
+                                        <button onClick={() => move(idx, 1)} disabled={idx === items.length - 1} className="text-xs disabled:opacity-30 hover:text-[var(--lz-orange)]" data-testid={`cat-down-${c.slug}`}><ChevronDown className="w-3 h-3" /></button>
                                     </div>
                                 </td>
                                 <td className="p-3 font-bold">{c.name}</td>
@@ -75,14 +75,14 @@ export default function AdminCategories() {
                                 <td className="p-3 text-xs text-center">{items.find((p) => p.id === c.parent_id)?.name || "—"}</td>
                                 <td className="p-3">
                                     <div className="flex gap-1 justify-center">
-                                        <button onClick={() => setEditing(c)} className="p-2 border border-[#0f1419] hover:bg-[#f26522]" data-testid={`edit-cat-${c.slug}`}><Edit2 className="w-3 h-3" /></button>
-                                        <button onClick={() => onDelete(c)} className="p-2 border border-[#0f1419] hover:bg-red-600 hover:text-white" data-testid={`delete-cat-${c.slug}`}><Trash2 className="w-3 h-3" /></button>
+                                        <button onClick={() => setEditing(c)} className="p-2 border border-[var(--lz-navy)] hover:bg-[var(--lz-orange)]" data-testid={`edit-cat-${c.slug}`}><Edit2 className="w-3 h-3" /></button>
+                                        <button onClick={() => onDelete(c)} className="p-2 border border-[var(--lz-navy)] hover:bg-red-600 hover:text-white" data-testid={`delete-cat-${c.slug}`}><Trash2 className="w-3 h-3" /></button>
                                     </div>
                                 </td>
                             </tr>
                         ))}
                         {items.length === 0 && (
-                            <tr><td colSpan={5} className="p-10 text-center text-[#0f1419]/60">Sin categorías</td></tr>
+                            <tr><td colSpan={5} className="p-10 text-center text-[var(--lz-navy)]/60">Sin categorías</td></tr>
                         )}
                     </tbody>
                 </table>
@@ -133,10 +133,10 @@ function CategoryDialog({ initial, parents, onClose, onSaved }) {
 
     return (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center overflow-y-auto p-4" data-testid="cat-dialog">
-            <div className="bg-white border-2 border-[#0f1419] w-full max-w-xl my-8">
-                <div className="flex items-center justify-between bg-[#0f1419] text-white px-5 py-3">
+            <div className="bg-white border-2 border-[var(--lz-navy)] w-full max-w-xl my-8">
+                <div className="flex items-center justify-between bg-[var(--lz-navy)] text-white px-5 py-3">
                     <h2 className="font-display font-bold uppercase">{isNew ? "Nueva Categoría" : "Editar Categoría"}</h2>
-                    <button onClick={onClose} className="p-1 hover:text-[#f26522]"><X className="w-5 h-5" /></button>
+                    <button onClick={onClose} className="p-1 hover:text-[var(--lz-orange)]"><X className="w-5 h-5" /></button>
                 </div>
                 <form onSubmit={submit} className="p-6 space-y-4">
                     <div>
@@ -158,7 +158,7 @@ function CategoryDialog({ initial, parents, onClose, onSaved }) {
                             {parents.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                         </select>
                     </div>
-                    <div className="flex gap-2 justify-end pt-2 border-t-2 border-[#0f1419]">
+                    <div className="flex gap-2 justify-end pt-2 border-t-2 border-[var(--lz-navy)]">
                         <button type="button" onClick={onClose} className="lz-btn lz-btn-ghost">Cancelar</button>
                         <button type="submit" disabled={busy} className="lz-btn lz-btn-primary" data-testid="cat-save">
                             <Save className="w-4 h-4" /> {busy ? "Guardando…" : "Guardar"}

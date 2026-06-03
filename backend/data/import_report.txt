@@ -1,0 +1,10 @@
+Import DELFINO — 2026-05-26T18:27:26.876875+00:00
+Modo: replace
+Registros JSON: 222
+Productos a importar: 222
+Advertencias: 1
+CODIGO duplicado '1103' -> SKU '1103-2' (Boquilla para soplete recta)
+Productos eliminados (prueba/anteriores): 222
+Productos insertados: 222
+Total en BD: 222
+SKUs únicos: 222

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useLocation, Navigate } from "react-router-dom";
+import { useNavigate, useLocation, Navigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { formatApiErrorDetail } from "../lib/api";
 import { LogIn, Hammer } from "lucide-react";
@@ -12,6 +12,10 @@ export default function AdminLoginPage() {
     const [busy, setBusy] = useState(false);
     const nav = useNavigate();
     const loc = useLocation();
+    const [searchParams] = useSearchParams();
+    const sessionMsg = searchParams.get("reason") === "session"
+        ? "Tu sesión se cerró porque se inició sesión en otro equipo o navegador."
+        : "";
 
     if (loading) return <div className="p-10 text-center font-mono text-sm">Cargando…</div>;
     if (user) {
@@ -34,12 +38,12 @@ export default function AdminLoginPage() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[#0f1419] grid-blueprint p-4" data-testid="admin-login-page">
-            <div className="w-full max-w-md bg-white border-2 border-[#0f1419] shadow-[8px_8px_0_0_#f26522]">
-                <div className="bg-[#0f1419] text-white p-6 flex items-center gap-3">
-                    <span className="inline-flex items-center justify-center w-10 h-10 bg-[#f26522] text-[#0f1419]"><Hammer className="w-5 h-5" /></span>
+        <div className="min-h-screen flex items-center justify-center bg-[var(--lz-navy)] grid-blueprint p-4" data-testid="admin-login-page">
+            <div className="w-full max-w-md bg-white border-2 border-[var(--lz-navy)] shadow-[8px_8px_0_0_#f26522]">
+                <div className="bg-[var(--lz-navy)] text-white p-6 flex items-center gap-3">
+                    <span className="inline-flex items-center justify-center w-10 h-10 bg-[var(--lz-orange)] text-[var(--lz-navy)]"><Hammer className="w-5 h-5" /></span>
                     <div>
-                        <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#f26522]">Panel Administrativo</div>
+                        <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--lz-orange)]">Panel Administrativo</div>
                         <div className="font-display text-2xl font-bold uppercase">Ferretería Lozmar</div>
                     </div>
                 </div>
@@ -68,6 +72,11 @@ export default function AdminLoginPage() {
                             data-testid="admin-login-password"
                         />
                     </div>
+                    {sessionMsg && (
+                        <div className="text-sm text-amber-900 bg-amber-50 border-2 border-amber-600 p-2" data-testid="admin-session-replaced">
+                            {sessionMsg}
+                        </div>
+                    )}
                     {err && <div className="text-sm text-red-700 bg-red-50 border-2 border-red-700 p-2" data-testid="admin-login-error">{err}</div>}
                     <button type="submit" disabled={busy} className="lz-btn lz-btn-primary w-full" data-testid="admin-login-submit">
                         {busy ? "Entrando…" : (<><LogIn className="w-4 h-4" /> Iniciar Sesión</>)}

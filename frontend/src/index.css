@@ -5,15 +5,15 @@
 @tailwind utilities;
 
 :root {
-    --lz-orange: #f26522;
-    --lz-orange-hover: #d9561b;
-    --lz-navy: #0f1419;
-    --lz-navy-soft: #1a1f25;
-    --lz-bg: #ffffff;
-    --lz-muted: #f3f4f6;
-    --lz-border: #e5e7eb;
-    --lz-text: #0f1419;
-    --lz-text-muted: #4b5563;
+    --lz-orange: #38bdf8;
+    --lz-orange-hover: #0ea5e9;
+    --lz-navy: #0f172a;
+    --lz-navy-soft: #1e293b;
+    --lz-bg: #f8fafc;
+    --lz-muted: #e2e8f0;
+    --lz-border: #cbd5e1;
+    --lz-text: #0f172a;
+    --lz-text-muted: #475569;
 }
 
 @layer base {
@@ -45,6 +45,8 @@
     }
     html, body, #root {
         height: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
     }
     body {
         margin: 0;
@@ -53,6 +55,9 @@
         color: var(--lz-text);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+    }
+    #root {
+        min-width: 0;
     }
     h1, h2, h3, h4, h5, h6, .font-display {
         font-family: 'Oswald', 'IBM Plex Sans', sans-serif;

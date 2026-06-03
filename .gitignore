@@ -31,6 +31,10 @@ dist/
 dist
 
 # Environment files (comprehensive coverage)
+.env
+.env.local
+backend/.env
+frontend/.env
 
 *token.json*
 *credentials.json*
@@ -80,3 +84,7 @@ memory/test_credentials.md
 
 # Mobile development
 android-sdk/
+
+# Certificados TLS (docker-compose.443.yml)
+ssl/*.pem
+ssl/*.key
